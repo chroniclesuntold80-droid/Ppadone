@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Shipment Management</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f5f7fa; }
+        .header { background: linear-gradient(135deg, #0f2027 0%, #2c5364 100%); color: white; padding: 1.5rem 2rem; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .container { max-width: 1400px; margin: 2rem auto; padding: 0 2rem; }
+        .login-container { max-width: 450px; margin: 4rem auto; background: white; padding: 3rem; border-radius: 15px; box-shadow: 0 10px 40px rgba(0,0,0,0.15); }
+        .login-icon { font-size: 4rem; text-align: center; margin-bottom: 1rem; }
+        .input-group { margin-bottom: 1.5rem; }
+        .input-group label { display: block; margin-bottom: 0.5rem; color: #2c5364; font-weight: 600; }
+        .input-group input, .input-group select, .input-group textarea { width: 100%; padding: 0.875rem; border: 2px solid #ddd; border-radius: 8px; font-size: 1rem; font-family: inherit; }
+        .input-group input:focus, .input-group select:focus, .input-group textarea:focus { outline: none; border-color: #2c5364; }
+        .btn { padding: 1rem 2rem; border: none; border-radius: 8px; font-size: 1rem; font-weight: bold; cursor: pointer; transition: all 0.3s; }
+        .btn-primary { background: linear-gradient(135deg, #0f2027 0%, #2c5364 100%); color: white; width: 100%; }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(44, 83, 100, 0.3); }
+        .btn-success { background: #28a745; color: white; }
+        .btn-secondary { background: #6c757d; color: white; }
+        .dashboard { display: none; }
+        .dashboard.active { display: block; }
+        .top-bar { background: white; padding: 1.5rem 2rem; border-radius: 15px; box-shadow: 0 5px 20px rgba(0,0,0,0.1); display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; }
+        .btn-add-client { background: #28a745; color: white; padding: 0.8rem 2rem; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; }
+        .btn-logout { background: #dc3545; color: white; padding: 0.8rem 2rem; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; margin-bottom: 2rem; }
+        .stat-card { background: white; padding: 1.5rem; border-radius: 15px; box-shadow: 0 5px 20px rgba(0,0,0,0.1); border-left: 5px solid; }
+        .stat-card.received { border-color: #28a745; }
+        .stat-card.transit { border-color: #007bff; }
+        .stat-card.hold { border-color: #ffc107; }
+        .stat-card.delivered { border-color: #17a2b8; }
+        .stat-number { font-size: 2.5rem; font-weight: bold; color: #2c5364; }
+        .stat-label { color: #666; margin-top: 0.5rem; }
+        .orders-table { background: white; padding: 2rem; border-radius: 15px; box-shadow: 0 5px 20px rgba(0,0,0,0.1); overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; }
+        th { background: #f8f9fa; padding: 1rem; text-align: left; font-weight: 600; color: #2c5364; border-bottom: 2px solid #dee2e6; }
+        td { padding: 1rem; border-bottom: 1px solid #dee2e6; }
+        tr:hover { background: #f8f9fa; }
+        .action-btn { padding: 0.5rem 1rem; border: none; border-radius: 5px; cursor: pointer; font-size: 0.85rem; margin-right: 0.5rem; }
+        .btn-edit { background: #007bff; color: white; }
+        .btn-update { background: #28a745; color: white; }
+        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); overflow-y: auto; padding: 2rem 0; }
+        .modal.active { display: block; }
+        .modal-content { background: white; margin: 0 auto; padding: 2rem; border-radius: 15px; max-width: 800px; width: 95%; box-shadow: 0 10px 40px rgba(0,0,0,0.3); }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; padding-bottom: 1rem; border-bottom: 2px solid #eee; }
+        .close-btn { background: none; border: none; font-size: 2rem; cursor: pointer; color: #999; }
+        .form-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin-bottom: 1rem; }
+        .form-row.full { grid-template-columns: 1fr; }
+        .message-alert { padding: 1rem; border-radius: 8px; margin-bottom: 1rem; display: none; }
+        .message-alert.success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .message-alert.error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+    </style>
+</head>
+<body>
+    <div class="header"><h1>📊 Admin Dashboard - Shipment Management System</h1></div>
+
+    <div id="loginSection">
+        <div class="login-container">
+            <div class="login-icon">🔐</div>
+            <h2 style="text-align: center; margin-bottom: 2rem;">Admin Login</h2>
+            <div id="loginMessage" class="message-alert"></div>
+            <div class="input-group"><label>Username</label><input type="text" id="adminUser" value="admin"></div>
+            <div class="input-group"><label>Password</label><input type="password" id="adminPass" value="admin123"></div>
+            <button class="btn btn-primary" onclick="login()">Login to Dashboard</button>
+            <div style="margin-top: 1rem; padding: 1rem; background: #f8f9fa; border-radius: 8px; font-size: 0.85rem;"><strong>Demo Credentials:</strong><br>Username: admin<br>Password: admin123</div>
+            <div style="margin-top: 1rem; text-align: center;"><a href="index.html" style="color: #2c5364;">← Back to Tracking</a></div>
+        </div>
+    </div>
+
+    <div id="dashboardSection" class="dashboard">
+        <div class="container">
+            <div class="top-bar">
+                <h2>Shipment Management</h2>
+                <div style="display: flex; gap: 1rem;">
+                    <button class="btn-add-client" onclick="openAddClientModal()">+ Add New Shipment</button>
+                    <button class="btn-logout" onclick="logout()">Logout</button>
+                </div>
+            </div>
+            <div id="dashboardMessage" class="message-alert"></div>
+            <div class="stats-grid">
+                <div class="stat-card received"><div class="stat-number" id="statReceived">0</div><div class="stat-label">Orders Received</div></div>
+                <div class="stat-card transit"><div class="stat-number" id="statTransit">0</div><div class="stat-label">In Transit</div></div>
+                <div class="stat-card hold"><div class="stat-number" id="statHold">0</div><div class="stat-label">On Hold (Customs)</div></div>
+                <div class="stat-card delivered"><div class="stat-number" id="statDelivered">0</div><div class="stat-label">Delivered</div></div>
+            </div>
+            <div class="orders-table">
+                <h3 style="margin-bottom: 1.5rem; color: #2c5364;">All Shipments</h3>
+                <table><thead><tr><th>Tracking Number</th><th>Client Name</th><th>Origin</th><th>Destination</th><th>Status</th><th>Last Update</th><th>Actions</th></tr></thead><tbody id="ordersTableBody"></tbody></table>
+            </div>
+        </div>
+    </div>
+
+    <div id="addClientModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header"><h2>Add New Shipment</h2><button class="close-btn" onclick="closeAddClientModal()">&times;</button></div>
+            <div style="background: #e8f5e9; padding: 1rem; border-radius: 8px; border-left: 4px solid #28a745; margin-bottom: 1.5rem;"><strong>🎫 Auto-Generated Tracking Number:</strong><br><span id="newTrackingNumber" style="font-size: 1.3rem; font-weight: bold; color: #2c5364;">PH-2025-XXXXXX</span></div>
+            <form id="addClientForm">
+                <div class="form-row">
+                    <div class="input-group"><label>Client Name *</label><input type="text" id="clientName" required></div>
+                    <div class="input-group"><label>Phone Number *</label><input type="tel" id="clientPhone" required></div>
+                </div>
+                <div class="form-row full"><div class="input-group"><label>Email Address</label><input type="email" id="clientEmail"></div></div>
+                <div class="form-row">
+                    <div class="input-group"><label>Origin *</label><input type="text" id="shipmentOrigin" placeholder="e.g., Manila Port" required></div>
+                    <div class="input-group"><label>Destination *</label><input type="text" id="shipmentDestination" placeholder="e.g., Cebu City" required></div>
+                </div>
+                <div class="form-row">
+                    <div class="input-group"><label>Weight (kg)</label><input type="number" id="shipmentWeight" step="0.1" placeholder="0.0"></div>
+                    <div class="input-group"><label>Estimated Delivery *</label><input type="date" id="shipmentETA" required></div>
+                </div>
+                <div class="form-row">
+                    <div class="input-group"><label>Starting Latitude *</label><input type="number" id="shipmentLat" step="0.000001" value="14.5995" required></div>
+                    <div class="input-group"><label>Starting Longitude *</label><input type="number" id="shipmentLng" step="0.000001" value="120.9842" required></div>
+                </div>
+                <div class="form-row full"><div class="input-group"><label>Additional Notes</label><textarea id="shipmentNotes" rows="3"></textarea></div></div>
+                <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                    <button type="submit" class="btn btn-success" style="flex: 1;">Create Shipment</button>
+                    <button type="button" class="btn btn-secondary" style="flex: 1;" onclick="closeAddClientModal()">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let shipments = [];
+        let trackingCounter = 1238;
+
+        function generateTrackingNumber() {
+            const year = new Date().getFullYear();
+            const number = String(trackingCounter).padStart(6, '0');
+            trackingCounter++;
+            return `PH-${year}-${number}`;
+        }
+
+        function login() {
+            const username = document.getElementById('adminUser').value;
+            const password = document.getElementById('adminPass').value;
+            if (username === 'admin' && password === 'admin123') {
+                document.getElementById('loginSection').style.display = 'none';
+                document.getElementById('dashboardSection').classList.add('active');
+                loadDashboard();
+            } else {
+                showLoginMessage('Invalid credentials. Use: admin / admin123', 'error');
+            }
+        }
+
+        function logout() {
+            document.getElementById('dashboardSection').classList.remove('active');
+            document.getElementById('loginSection').style.display = 'block';
+        }
+
+        function showLoginMessage(message, type) {
+            const messageDiv = document.getElementById('loginMessage');
+            messageDiv.className = `message-alert ${type}`;
+            messageDiv.textContent = message;
+            messageDiv.style.display = 'block';
+            setTimeout(() => { messageDiv.style.display = 'none'; }, 3000);
+        }
+
+        function showDashboardMessage(message, type) {
+            const messageDiv = document.getElementById('dashboardMessage');
+            messageDiv.className = `message-alert ${type}`;
+            messageDiv.textContent = message;
+            messageDiv.style.display = 'block';
+            setTimeout(() => { messageDiv.style.display = 'none'; }, 3000);
+        }
+
+        function loadDashboard() {
+            updateStats();
+            displayOrdersTable();
+        }
+
+        function updateStats() {
+            const stats = {
+                received: shipments.filter(s => s.status === 'Order Received').length,
+                transit: shipments.filter(s => s.status === 'In Transit').length,
+                hold: shipments.filter(s => s.status === 'On Hold by Customs').length,
+                delivered: shipments.filter(s => s.status === 'Delivered').length
+            };
+            document.getElementById('statReceived').textContent = stats.received;
+            document.getElementById('statTransit').textContent = stats.transit;
+            document.getElementById('statHold').textContent = stats.hold;
+            document.getElementById('statDelivered').textContent = stats.delivered;
+        }
+
+        function displayOrdersTable() {
+            const tbody = document.getElementById('ordersTableBody');
+            tbody.innerHTML = '';
+            if (shipments.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 3rem; color: #999;">No shipments yet. Click "Add New Shipment" to get started</td></tr>';
+                return;
+            }
+            shipments.forEach((shipment, index) => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td><strong>${shipment.trackingNumber}</strong></td>
+                    <td>${shipment.clientName}</td>
+                    <td>${shipment.origin}</td>
+                    <td>${shipment.destination}</td>
+                    <td><select class="status-select" style="padding: 0.5rem; border: 2px solid #ddd; border-radius: 5px;" id="status-${index}" onchange="updateStatus(${index})">
+                        <option value="Order Received" ${shipment.status === 'Order Received' ? 'selected' : ''}>Order Received</option>
+                        <option value="In Transit" ${shipment.status === 'In Transit' ? 'selected' : ''}>In Transit</option>
+                        <option value="On Hold by Customs" ${shipment.status === 'On Hold by Customs' ? 'selected' : ''}>On Hold by Customs</option>
+                        <option value="Delivered" ${shipment.status === 'Delivered' ? 'selected' : ''}>Delivered</option>
+                    </select></td>
+                    <td>${shipment.lastUpdate}</td>
+                    <td><button class="action-btn btn-edit" onclick="editShipment(${index})">Edit</button><button class="action-btn btn-update" onclick="updateLocation(${index})">Update GPS</button></td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function updateStatus(index) {
+            const newStatus = document.getElementById(`status-${index}`).value;
+            shipments[index].status = newStatus;
+            shipments[index].lastUpdate = new Date().toLocaleString('en-PH', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false });
+            showDashboardMessage('✓ Status updated successfully!', 'success');
+            updateStats();
+            displayOrdersTable();
+        }
+
+        function editShipment(index) {
+            const shipment = shipments[index];
+            const newOrigin = prompt('Enter new origin:', shipment.origin);
+            const newDestination = prompt('Enter new destination:', shipment.destination);
+            if (newOrigin) shipment.origin = newOrigin;
+            if (newDestination) shipment.destination = newDestination;
+            shipment.lastUpdate = new Date().toLocaleString('en-PH', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false });
+            showDashboardMessage('✓ Shipment details updated!', 'success');
+            displayOrdersTable();
+        }
+
+        function updateLocation(index) {
+            const newLat = prompt('Enter new latitude:', shipments[index].currentLocation.lat);
+            const newLng = prompt('Enter new longitude:', shipments[index].currentLocation.lng);
+            if (newLat && newLng) {
+                shipments[index].currentLocation = { lat: parseFloat(newLat), lng: parseFloat(newLng) };
+                shipments[index].lastUpdate = new Date().toLocaleString('en-PH', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false });
+                showDashboardMessage('✓ GPS location updated!', 'success');
+                displayOrdersTable();
+            }
+        }
+
+        function openAddClientModal() {
+            const modal = document.getElementById('addClientModal');
+            const newTracking = generateTrackingNumber();
+            document.getElementById('newTrackingNumber').textContent = newTracking;
+            const tomorrow = new Date();
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            document.getElementById('shipmentETA').value = tomorrow.toISOString().split('T')[0];
+            modal.classList.add('active');
+        }
+
+        function closeAddClientModal() {
+            document.getElementById('addClientModal').classList.remove('active');
+            document.getElementById('addClientForm').reset();
+        }
+
+        document.getElementById('addClientForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const newShipment = {
+                trackingNumber: document.getElementById('newTrackingNumber').textContent,
+                clientName: document.getElementById('clientName').value,
+                clientPhone: document.getElementById('clientPhone').value,
+                clientEmail: document.getElementById('clientEmail').value,
+                origin: document.getElementById('shipmentOrigin').value,
+                destination: document.getElementById('shipmentDestination').value,
+                weight: document.getElementById('shipmentWeight').value,
+                status: 'Order Received',
+                eta: document.getElementById('shipmentETA').value,
+                lastUpdate: new Date().toLocaleString('en-PH', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }),
+                currentLocation: { lat: parseFloat(document.getElementById('shipmentLat').value), lng: parseFloat(document.getElementById('shipmentLng').value) },
+                notes: document.getElementById('shipmentNotes').value
+            };
+            shipments.unshift(newShipment);
+            closeAddClientModal();
+            showDashboardMessage(`✓ New shipment created! Tracking Number: ${newShipment.trackingNumber}`, 'success');
+            updateStats();
+            displayOrdersTable();
+        });
+    </script>
+</body>
+</html>

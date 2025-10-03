@@ -1,0 +1,1384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Philippine Port Authority Clearance Department - Admin Portal</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+            color: #333;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1a472a 0%, #2d5f3f 100%);
+            color: white;
+            padding: 1.5rem 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 0.95rem;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        .login-container {
+            max-width: 450px;
+            margin: 4rem auto;
+            background: white;
+            padding: 3rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .login-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+
+        .input-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #1a472a;
+            font-weight: 600;
+        }
+
+        .input-group input, .input-group textarea, .input-group select {
+            width: 100%;
+            padding: 0.875rem;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-family: inherit;
+        }
+
+        .input-group input:focus, .input-group textarea:focus, .input-group select:focus {
+            outline: none;
+            border-color: #2d5f3f;
+        }
+
+        .btn {
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #1a472a 0%, #2d5f3f 100%);
+            color: white;
+            width: 100%;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(26, 71, 42, 0.3);
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .dashboard {
+            display: none;
+        }
+
+        .dashboard.active {
+            display: block;
+        }
+
+        .top-bar {
+            background: white;
+            padding: 1.5rem 2rem;
+            border-radius: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .btn-add-client {
+            background: #28a745;
+            color: white;
+            padding: 0.8rem 2rem;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-add-client:hover {
+            background: #218838;
+            transform: translateY(-2px);
+        }
+
+        .btn-logout {
+            background: #dc3545;
+            color: white;
+            padding: 0.8rem 2rem;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .clients-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .client-card {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+        }
+
+        .client-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+        }
+
+        .client-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .client-name {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #1a472a;
+        }
+
+        .status-badge {
+            padding: 0.4rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-processing {
+            background: #cce5ff;
+            color: #004085;
+        }
+
+        .status-paid {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-completed {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .client-info {
+            margin-bottom: 1rem;
+        }
+
+        .client-info p {
+            margin: 0.5rem 0;
+            font-size: 0.95rem;
+        }
+
+        .client-info strong {
+            color: #1a472a;
+        }
+
+        .client-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .btn-small {
+            flex: 1;
+            padding: 0.6rem;
+            font-size: 0.9rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-view {
+            background: #007bff;
+            color: white;
+        }
+
+        .btn-chat {
+            background: #17a2b8;
+            color: white;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            overflow-y: auto;
+            padding: 2rem 0;
+        }
+
+        .modal.active {
+            display: block;
+        }
+
+        .modal-content {
+            background: white;
+            margin: 0 auto;
+            padding: 2rem;
+            border-radius: 15px;
+            max-width: 900px;
+            width: 95%;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #eee;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 2rem;
+            cursor: pointer;
+            color: #999;
+        }
+
+        .close-btn:hover {
+            color: #333;
+        }
+
+        .form-section {
+            margin-bottom: 2rem;
+            padding: 1.5rem;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .form-section h3 {
+            color: #1a472a;
+            margin-bottom: 1rem;
+            font-size: 1.2rem;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .form-row.full {
+            grid-template-columns: 1fr;
+        }
+
+        .items-list {
+            margin-top: 1rem;
+        }
+
+        .item-entry {
+            background: white;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            border: 2px solid #ddd;
+        }
+
+        .item-entry-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .btn-remove-item {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 0.4rem 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.85rem;
+        }
+
+        .btn-add-item {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 0.7rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 1rem;
+        }
+
+        .file-upload-area {
+            border: 2px dashed #ddd;
+            border-radius: 8px;
+            padding: 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .file-upload-area:hover {
+            border-color: #2d5f3f;
+            background: #f8f9fa;
+        }
+
+        .file-upload-area input {
+            display: none;
+        }
+
+        .uploaded-files {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .file-preview {
+            position: relative;
+            width: 100px;
+            height: 100px;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 2px solid #ddd;
+        }
+
+        .file-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .file-remove {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 25px;
+            height: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            line-height: 1;
+        }
+
+        .chat-modal .modal-content {
+            max-width: 800px;
+            height: 80vh;
+            display: flex;
+            flex-direction: column;
+            padding: 0;
+        }
+
+        .chat-header {
+            padding: 1.5rem;
+            border-bottom: 2px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1.5rem;
+            background: #f8f9fa;
+        }
+
+        .message {
+            margin-bottom: 1rem;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .message.admin {
+            align-items: flex-end;
+        }
+
+        .message.client {
+            align-items: flex-start;
+        }
+
+        .message-bubble {
+            max-width: 70%;
+            padding: 1rem;
+            border-radius: 15px;
+            word-wrap: break-word;
+        }
+
+        .message.admin .message-bubble {
+            background: #2d5f3f;
+            color: white;
+        }
+
+        .message.client .message-bubble {
+            background: white;
+            color: #333;
+            border: 1px solid #ddd;
+        }
+
+        .message-time {
+            font-size: 0.75rem;
+            color: #999;
+            margin-top: 0.3rem;
+        }
+
+        .message-image {
+            max-width: 200px;
+            border-radius: 8px;
+            margin-top: 0.5rem;
+        }
+
+        .chat-input {
+            padding: 1.5rem;
+            border-top: 2px solid #eee;
+            display: flex;
+            gap: 1rem;
+        }
+
+        .chat-input input {
+            flex: 1;
+            padding: 0.875rem;
+            border: 2px solid #ddd;
+            border-radius: 25px;
+            font-size: 1rem;
+        }
+
+        .chat-input button {
+            padding: 0.875rem 2rem;
+            background: #2d5f3f;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .payment-section {
+            background: #fff3cd;
+            padding: 1.5rem;
+            border-radius: 10px;
+            border-left: 5px solid #ffc107;
+        }
+
+        .gcash-details {
+            background: white;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-top: 1rem;
+        }
+
+        .gcash-details strong {
+            color: #1a472a;
+        }
+
+        .receipt-preview {
+            background: white;
+            padding: 2rem;
+            border: 2px solid #333;
+            border-radius: 10px;
+            margin-top: 1rem;
+        }
+
+        .receipt-header {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #333;
+        }
+
+        .receipt-logo {
+            font-size: 3rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .receipt-body {
+            margin: 1.5rem 0;
+        }
+
+        .receipt-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+            border-bottom: 1px dashed #ddd;
+        }
+
+        .receipt-total {
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 2px solid #333;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .btn-print {
+            background: #007bff;
+            color: white;
+            padding: 0.8rem 2rem;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 1rem;
+        }
+
+        .message-alert {
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+
+        .message-alert.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .message-alert.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .clients-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .client-actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🇵🇭 Philippine Port Authority Clearance Department</h1>
+        <p>Official Customs Clearance Management System</p>
+    </div>
+
+    <!-- Login Section -->
+    <div id="loginSection">
+        <div class="login-container">
+            <div class="login-header">
+                <div class="login-icon">🔐</div>
+                <h2>Admin Portal Login</h2>
+                <p>Port Authority Clearance Department</p>
+            </div>
+
+            <div id="loginMessage" class="message-alert" style="display: none;"></div>
+
+            <div class="input-group">
+                <label for="adminUser">Username</label>
+                <input type="text" id="adminUser" value="portadmin">
+            </div>
+            <div class="input-group">
+                <label for="adminPass">Password</label>
+                <input type="password" id="adminPass" value="clearance2025">
+            </div>
+            <button class="btn btn-primary" onclick="login()">Login to Portal</button>
+
+            <div style="margin-top: 1rem; padding: 1rem; background: #f8f9fa; border-radius: 8px; font-size: 0.85rem;">
+                <strong>Demo Credentials:</strong><br>
+                Username: portadmin<br>
+                Password: clearance2025
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard Section -->
+    <div id="dashboardSection" class="dashboard">
+        <div class="container">
+            <div class="top-bar">
+                <h2>Client Management Dashboard</h2>
+                <div style="display: flex; gap: 1rem;">
+                    <button class="btn-add-client" onclick="openAddClientModal()">+ Add New Client</button>
+                    <button class="btn-logout" onclick="logout()">Logout</button>
+                </div>
+            </div>
+
+            <div id="dashboardMessage" class="message-alert" style="display: none;"></div>
+
+            <div id="clientsGrid" class="clients-grid">
+                <!-- Clients will be dynamically added here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Client Modal -->
+    <div id="addClientModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Add New Client</h2>
+                <button class="close-btn" onclick="closeAddClientModal()">&times;</button>
+            </div>
+
+            <form id="addClientForm">
+                <div class="form-section">
+                    <h3>📋 Client Information</h3>
+                    <div class="form-row">
+                        <div class="input-group">
+                            <label>Client Name *</label>
+                            <input type="text" id="clientName" required>
+                        </div>
+                        <div class="input-group">
+                            <label>Tracking Number *</label>
+                            <input type="text" id="trackingNumber" required placeholder="e.g., PH-2025-001234">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="input-group">
+                            <label>Email Address *</label>
+                            <input type="email" id="clientEmail" required>
+                        </div>
+                        <div class="input-group">
+                            <label>Phone Number *</label>
+                            <input type="tel" id="clientPhone" required>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3>📦 Items List</h3>
+                    <div id="itemsList" class="items-list">
+                        <!-- Items will be added here dynamically -->
+                    </div>
+                    <button type="button" class="btn-add-item" onclick="addItemEntry()">+ Add Item</button>
+                </div>
+
+                <div class="form-section">
+                    <h3>📸 Upload Item Photos</h3>
+                    <label for="itemPhotos" class="file-upload-area">
+                        <div style="font-size: 3rem; margin-bottom: 0.5rem;">📷</div>
+                        <div>Click to upload item photos</div>
+                        <div style="font-size: 0.85rem; color: #666; margin-top: 0.5rem;">Accepted: JPG, PNG, GIF</div>
+                        <input type="file" id="itemPhotos" multiple accept="image/*" onchange="handleFileSelect(event)">
+                    </label>
+                    <div id="uploadedFiles" class="uploaded-files"></div>
+                </div>
+
+                <div class="form-section payment-section">
+                    <h3>💰 Payment & Documentation</h3>
+                    <div class="form-row">
+                        <div class="input-group">
+                            <label>Clearance Fee (PHP) *</label>
+                            <input type="number" id="clearanceFee" step="0.01" required>
+                        </div>
+                        <div class="input-group">
+                            <label>Processing Fee (PHP)</label>
+                            <input type="number" id="processingFee" step="0.01" value="0">
+                        </div>
+                    </div>
+                    <div class="form-row full">
+                        <div class="input-group">
+                            <label>Required Documents</label>
+                            <textarea id="requiredDocs" rows="3" placeholder="List all required documents..."></textarea>
+                        </div>
+                    </div>
+
+                    <div class="gcash-details">
+                        <strong>GCash Payment Details:</strong>
+                        <p style="margin: 0.5rem 0;"><strong>Name:</strong> Philippine Port Authority</p>
+                        <p style="margin: 0.5rem 0;"><strong>GCash Number:</strong> 0917-123-4567</p>
+                        <p style="margin: 0.5rem 0;"><strong>Reference:</strong> Use Tracking Number</p>
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                    <button type="submit" class="btn btn-success" style="flex: 1;">Create Client Record</button>
+                    <button type="button" class="btn btn-secondary" style="flex: 1;" onclick="closeAddClientModal()">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- View Client Modal -->
+    <div id="viewClientModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Client Details</h2>
+                <button class="close-btn" onclick="closeViewClientModal()">&times;</button>
+            </div>
+            <div id="clientDetailsContent">
+                <!-- Client details will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Chat Modal -->
+    <div id="chatModal" class="modal chat-modal">
+        <div class="modal-content">
+            <div class="chat-header">
+                <h3 id="chatClientName">Chat with Client</h3>
+                <button class="close-btn" onclick="closeChatModal()">&times;</button>
+            </div>
+            <div class="chat-messages" id="chatMessages">
+                <!-- Messages will be displayed here -->
+            </div>
+            <div class="chat-input">
+                <input type="text" id="chatMessageInput" placeholder="Type your message..." onkeypress="if(event.key==='Enter') sendMessage()">
+                <label for="chatImageUpload" style="cursor: pointer; padding: 0.875rem;">
+                    📎
+                    <input type="file" id="chatImageUpload" accept="image/*" style="display: none;" onchange="sendImage(event)">
+                </label>
+                <button onclick="sendMessage()">Send</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let clients = [];
+        let currentClient = null;
+        let uploadedPhotos = [];
+        let itemCounter = 0;
+
+        // Login function
+        function login() {
+            const username = document.getElementById('adminUser').value;
+            const password = document.getElementById('adminPass').value;
+
+            if (username === 'portadmin' && password === 'clearance2025') {
+                document.getElementById('loginSection').style.display = 'none';
+                document.getElementById('dashboardSection').classList.add('active');
+                loadClients();
+            } else {
+                showLoginMessage('Invalid credentials. Use: portadmin / clearance2025', 'error');
+            }
+        }
+
+        // Logout function
+        function logout() {
+            document.getElementById('dashboardSection').classList.remove('active');
+            document.getElementById('loginSection').style.display = 'block';
+            document.getElementById('adminUser').value = 'portadmin';
+            document.getElementById('adminPass').value = 'clearance2025';
+        }
+
+        // Show login message
+        function showLoginMessage(message, type) {
+            const messageDiv = document.getElementById('loginMessage');
+            messageDiv.className = `message-alert ${type}`;
+            messageDiv.textContent = message;
+            messageDiv.style.display = 'block';
+            setTimeout(() => {
+                messageDiv.style.display = 'none';
+            }, 3000);
+        }
+
+        // Show dashboard message
+        function showDashboardMessage(message, type) {
+            const messageDiv = document.getElementById('dashboardMessage');
+            messageDiv.className = `message-alert ${type}`;
+            messageDiv.textContent = message;
+            messageDiv.style.display = 'block';
+            setTimeout(() => {
+                messageDiv.style.display = 'none';
+            }, 3000);
+        }
+
+        // Open add client modal
+        function openAddClientModal() {
+            document.getElementById('addClientModal').classList.add('active');
+            itemCounter = 0;
+            uploadedPhotos = [];
+            document.getElementById('itemsList').innerHTML = '';
+            document.getElementById('uploadedFiles').innerHTML = '';
+            addItemEntry(); // Add first item by default
+        }
+
+        // Close add client modal
+        function closeAddClientModal() {
+            document.getElementById('addClientModal').classList.remove('active');
+            document.getElementById('addClientForm').reset();
+        }
+
+        // Add item entry
+        function addItemEntry() {
+            itemCounter++;
+            const itemsDiv = document.getElementById('itemsList');
+            const itemDiv = document.createElement('div');
+            itemDiv.className = 'item-entry';
+            itemDiv.id = `item-${itemCounter}`;
+            itemDiv.innerHTML = `
+                <div class="item-entry-header">
+                    <strong>Item #${itemCounter}</strong>
+                    <button type="button" class="btn-remove-item" onclick="removeItem(${itemCounter})">Remove</button>
+                </div>
+                <div class="form-row">
+                    <div class="input-group">
+                        <label>Item Name *</label>
+                        <input type="text" class="item-name" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Item Color</label>
+                        <input type="text" class="item-color">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="input-group">
+                        <label>Item Price (PHP) *</label>
+                        <input type="number" class="item-price" step="0.01" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Quantity</label>
+                        <input type="number" class="item-quantity" value="1" min="1">
+                    </div>
+                </div>
+            `;
+            itemsDiv.appendChild(itemDiv);
+        }
+
+        // Remove item
+        function removeItem(id) {
+            const item = document.getElementById(`item-${id}`);
+            if (item) {
+                item.remove();
+            }
+        }
+
+        // Handle file select
+        function handleFileSelect(event) {
+            const files = event.target.files;
+            const filesDiv = document.getElementById('uploadedFiles');
+
+            for (let file of files) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    uploadedPhotos.push(e.target.result);
+                    
+                    const preview = document.createElement('div');
+                    preview.className = 'file-preview';
+                    preview.innerHTML = `
+                        <img src="${e.target.result}" alt="Item photo">
+                        <button type="button" class="file-remove" onclick="removePhoto(${uploadedPhotos.length - 1})">×</button>
+                    `;
+                    filesDiv.appendChild(preview);
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // Remove photo
+        function removePhoto(index) {
+            uploadedPhotos.splice(index, 1);
+            const filesDiv = document.getElementById('uploadedFiles');
+            filesDiv.children[index].remove();
+        }
+
+        // Handle form submission
+        document.getElementById('addClientForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const items = [];
+            const itemEntries = document.querySelectorAll('.item-entry');
+            
+            itemEntries.forEach((entry, index) => {
+                items.push({
+                    name: entry.querySelector('.item-name').value,
+                    color: entry.querySelector('.item-color').value,
+                    price: parseFloat(entry.querySelector('.item-price').value),
+                    quantity: parseInt(entry.querySelector('.item-quantity').value) || 1
+                });
+            });
+
+            const clearanceFee = parseFloat(document.getElementById('clearanceFee').value);
+            const processingFee = parseFloat(document.getElementById('processingFee').value) || 0;
+            const totalAmount = clearanceFee + processingFee;
+
+            const newClient = {
+                id: Date.now(),
+                name: document.getElementById('clientName').value,
+                trackingNumber: document.getElementById('trackingNumber').value,
+                email: document.getElementById('clientEmail').value,
+                phone: document.getElementById('clientPhone').value,
+                items: items,
+                photos: [...uploadedPhotos],
+                clearanceFee: clearanceFee,
+                processingFee: processingFee,
+                totalAmount: totalAmount,
+                requiredDocs: document.getElementById('requiredDocs').value,
+                status: 'Pending Payment',
+                createdAt: new Date().toLocaleString(),
+                messages: [],
+                paymentProof: null,
+                receiptGenerated: false
+            };
+
+            clients.push(newClient);
+            closeAddClientModal();
+            loadClients();
+            showDashboardMessage(`✓ Client ${newClient.name} added successfully!`, 'success');
+        });
+
+        // Load clients
+        function loadClients() {
+            const grid = document.getElementById('clientsGrid');
+            grid.innerHTML = '';
+
+            if (clients.length === 0) {
+                grid.innerHTML = '<div style="grid-column: 1/-1; text-align: center; padding: 3rem; color: #999;"><h3>No clients yet</h3><p>Click "Add New Client" to get started</p></div>';
+                return;
+            }
+
+            clients.forEach(client => {
+                const card = document.createElement('div');
+                card.className = 'client-card';
+                
+                const statusClass = client.status === 'Pending Payment' ? 'status-pending' : 
+                                  client.status === 'Processing' ? 'status-processing' :
+                                  client.status === 'Paid' ? 'status-paid' : 'status-completed';
+
+                card.innerHTML = `
+                    <div class="client-header">
+                        <div>
+                            <div class="client-name">${client.name}</div>
+                            <div style="font-size: 0.9rem; color: #666; margin-top: 0.3rem;">
+                                ${client.trackingNumber}
+                            </div>
+                        </div>
+                        <div class="status-badge ${statusClass}">${client.status}</div>
+                    </div>
+                    <div class="client-info">
+                        <p><strong>Email:</strong> ${client.email}</p>
+                        <p><strong>Phone:</strong> ${client.phone}</p>
+                        <p><strong>Items:</strong> ${client.items.length} item(s)</p>
+                        <p><strong>Total Amount:</strong> ₱${client.totalAmount.toFixed(2)}</p>
+                        <p><strong>Created:</strong> ${client.createdAt}</p>
+                    </div>
+                    <div class="client-actions">
+                        <button class="btn-small btn-view" onclick="viewClient(${client.id})">👁️ View Details</button>
+                        <button class="btn-small btn-chat" onclick="openChat(${client.id})">💬 Chat (${client.messages.length})</button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // View client details
+        function viewClient(clientId) {
+            const client = clients.find(c => c.id === clientId);
+            if (!client) return;
+
+            currentClient = client;
+            const content = document.getElementById('clientDetailsContent');
+            
+            let itemsHtml = '';
+            client.items.forEach((item, index) => {
+                itemsHtml += `
+                    <div style="background: #f8f9fa; padding: 1rem; border-radius: 8px; margin-bottom: 0.5rem;">
+                        <strong>Item #${index + 1}:</strong> ${item.name}<br>
+                        <strong>Color:</strong> ${item.color || 'N/A'}<br>
+                        <strong>Price:</strong> ₱${item.price.toFixed(2)} x ${item.quantity} = ₱${(item.price * item.quantity).toFixed(2)}
+                    </div>
+                `;
+            });
+
+            let photosHtml = '';
+            if (client.photos && client.photos.length > 0) {
+                photosHtml = '<div style="display: flex; flex-wrap: wrap; gap: 1rem; margin: 1rem 0;">';
+                client.photos.forEach((photo, index) => {
+                    photosHtml += `<img src="${photo}" style="width: 150px; height: 150px; object-fit: cover; border-radius: 8px; border: 2px solid #ddd;">`;
+                });
+                photosHtml += '</div>';
+            }
+
+            let paymentProofHtml = '';
+            if (client.paymentProof) {
+                paymentProofHtml = `
+                    <div class="form-section">
+                        <h3>💳 Payment Proof Submitted</h3>
+                        <img src="${client.paymentProof}" style="max-width: 300px; border-radius: 8px; border: 2px solid #ddd;">
+                        <div style="margin-top: 1rem;">
+                            <button class="btn btn-success" onclick="approvePayment(${client.id})">✓ Approve Payment</button>
+                            <button class="btn btn-secondary" onclick="rejectPayment(${client.id})" style="margin-left: 0.5rem;">✗ Reject Payment</button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            content.innerHTML = `
+                <div class="form-section">
+                    <h3>👤 Client Information</h3>
+                    <p><strong>Name:</strong> ${client.name}</p>
+                    <p><strong>Tracking Number:</strong> ${client.trackingNumber}</p>
+                    <p><strong>Email:</strong> ${client.email}</p>
+                    <p><strong>Phone:</strong> ${client.phone}</p>
+                    <p><strong>Status:</strong> <span class="status-badge ${client.status === 'Pending Payment' ? 'status-pending' : client.status === 'Processing' ? 'status-processing' : client.status === 'Paid' ? 'status-paid' : 'status-completed'}">${client.status}</span></p>
+                </div>
+
+                <div class="form-section">
+                    <h3>📦 Items List</h3>
+                    ${itemsHtml}
+                </div>
+
+                <div class="form-section">
+                    <h3>📸 Item Photos</h3>
+                    ${photosHtml || '<p style="color: #999;">No photos uploaded</p>'}
+                </div>
+
+                <div class="form-section payment-section">
+                    <h3>💰 Payment Details</h3>
+                    <p><strong>Clearance Fee:</strong> ₱${client.clearanceFee.toFixed(2)}</p>
+                    <p><strong>Processing Fee:</strong> ₱${client.processingFee.toFixed(2)}</p>
+                    <p style="font-size: 1.2rem; font-weight: bold; margin-top: 0.5rem;"><strong>Total Amount:</strong> ₱${client.totalAmount.toFixed(2)}</p>
+                    
+                    <div style="margin-top: 1rem; padding: 1rem; background: white; border-radius: 8px;">
+                        <strong>GCash Payment Details:</strong>
+                        <p><strong>Name:</strong> Philippine Port Authority</p>
+                        <p><strong>GCash Number:</strong> 0917-123-4567</p>
+                        <p><strong>Reference:</strong> ${client.trackingNumber}</p>
+                    </div>
+
+                    <div style="margin-top: 1rem;">
+                        <strong>Required Documents:</strong>
+                        <p style="white-space: pre-line;">${client.requiredDocs || 'None specified'}</p>
+                    </div>
+                </div>
+
+                ${paymentProofHtml}
+
+                ${client.status === 'Paid' ? `
+                    <div class="form-section">
+                        <h3>🧾 Generate Receipt</h3>
+                        <button class="btn btn-success" onclick="generateReceipt(${client.id})">Generate Official Receipt</button>
+                    </div>
+                ` : ''}
+
+                <div style="margin-top: 1rem;">
+                    <label for="updateStatus"><strong>Update Status:</strong></label>
+                    <select id="updateStatus" style="padding: 0.5rem; margin: 0.5rem 0; width: 100%; border: 2px solid #ddd; border-radius: 8px;">
+                        <option value="Pending Payment" ${client.status === 'Pending Payment' ? 'selected' : ''}>Pending Payment</option>
+                        <option value="Processing" ${client.status === 'Processing' ? 'selected' : ''}>Processing</option>
+                        <option value="Paid" ${client.status === 'Paid' ? 'selected' : ''}>Paid</option>
+                        <option value="Completed" ${client.status === 'Completed' ? 'selected' : ''}>Completed</option>
+                    </select>
+                    <button class="btn btn-primary" onclick="updateClientStatus(${client.id})">Update Status</button>
+                </div>
+            `;
+
+            document.getElementById('viewClientModal').classList.add('active');
+        }
+
+        // Close view client modal
+        function closeViewClientModal() {
+            document.getElementById('viewClientModal').classList.remove('active');
+        }
+
+        // Update client status
+        function updateClientStatus(clientId) {
+            const client = clients.find(c => c.id === clientId);
+            const newStatus = document.getElementById('updateStatus').value;
+            client.status = newStatus;
+            closeViewClientModal();
+            loadClients();
+            showDashboardMessage('✓ Client status updated!', 'success');
+        }
+
+        // Approve payment
+        function approvePayment(clientId) {
+            const client = clients.find(c => c.id === clientId);
+            client.status = 'Paid';
+            closeViewClientModal();
+            loadClients();
+            showDashboardMessage('✓ Payment approved!', 'success');
+        }
+
+        // Reject payment
+        function rejectPayment(clientId) {
+            const client = clients.find(c => c.id === clientId);
+            client.paymentProof = null;
+            client.status = 'Pending Payment';
+            closeViewClientModal();
+            loadClients();
+            showDashboardMessage('Payment rejected. Client notified to resubmit.', 'error');
+        }
+
+        // Open chat
+        function openChat(clientId) {
+            const client = clients.find(c => c.id === clientId);
+            if (!client) return;
+
+            currentClient = client;
+            document.getElementById('chatClientName').textContent = `Chat with ${client.name}`;
+            displayMessages();
+            document.getElementById('chatModal').classList.add('active');
+        }
+
+        // Close chat modal
+        function closeChatModal() {
+            document.getElementById('chatModal').classList.remove('active');
+            loadClients(); // Refresh to show new message count
+        }
+
+        // Display messages
+        function displayMessages() {
+            const messagesDiv = document.getElementById('chatMessages');
+            messagesDiv.innerHTML = '';
+
+            if (currentClient.messages.length === 0) {
+                messagesDiv.innerHTML = '<div style="text-align: center; color: #999; padding: 2rem;">No messages yet. Start the conversation!</div>';
+                return;
+            }
+
+            currentClient.messages.forEach(msg => {
+                const messageDiv = document.createElement('div');
+                messageDiv.className = `message ${msg.sender}`;
+                
+                let imageHtml = '';
+                if (msg.image) {
+                    imageHtml = `<img src="${msg.image}" class="message-image">`;
+                }
+
+                messageDiv.innerHTML = `
+                    <div class="message-bubble">
+                        ${msg.text}
+                        ${imageHtml}
+                    </div>
+                    <div class="message-time">${msg.time}</div>
+                `;
+                messagesDiv.appendChild(messageDiv);
+            });
+
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+
+        // Send message
+        function sendMessage() {
+            const input = document.getElementById('chatMessageInput');
+            const text = input.value.trim();
+            
+            if (!text) return;
+
+            const message = {
+                sender: 'admin',
+                text: text,
+                time: new Date().toLocaleTimeString(),
+                image: null
+            };
+
+            currentClient.messages.push(message);
+            input.value = '';
+            displayMessages();
+        }
+
+        // Send image
+        function sendImage(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const message = {
+                    sender: 'admin',
+                    text: '📎 Image sent',
+                    time: new Date().toLocaleTimeString(),
+                    image: e.target.result
+                };
+
+                currentClient.messages.push(message);
+                displayMessages();
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Generate receipt
+        function generateReceipt(clientId) {
+            const client = clients.find(c => c.id === clientId);
+            if (!client) return;
+
+            const content = document.getElementById('clientDetailsContent');
+            
+            let itemsRows = '';
+            client.items.forEach((item, index) => {
+                const itemTotal = item.price * item.quantity;
+                itemsRows += `
+                    <div class="receipt-row">
+                        <span>${item.name} (${item.color || 'N/A'}) x${item.quantity}</span>
+                        <span>₱${itemTotal.toFixed(2)}</span>
+                    </div>
+                `;
+            });
+
+            const receiptNumber = `OR-${Date.now()}`;
+            const receiptDate = new Date().toLocaleDateString();
+
+            content.innerHTML = `
+                <div class="receipt-preview" id="receiptToPrint">
+                    <div class="receipt-header">
+                        <div class="receipt-logo">🇵🇭</div>
+                        <h2>PHILIPPINE PORT AUTHORITY</h2>
+                        <h3>Clearance Department</h3>
+                        <p style="margin-top: 0.5rem;">Official Receipt</p>
+                    </div>
+
+                    <div style="margin: 1.5rem 0; padding: 1rem; background: #f8f9fa; border-radius: 8px;">
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                            <div>
+                                <strong>Receipt No:</strong> ${receiptNumber}<br>
+                                <strong>Date:</strong> ${receiptDate}<br>
+                                <strong>Tracking No:</strong> ${client.trackingNumber}
+                            </div>
+                            <div>
+                                <strong>Client Name:</strong> ${client.name}<br>
+                                <strong>Email:</strong> ${client.email}<br>
+                                <strong>Phone:</strong> ${client.phone}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="receipt-body">
+                        <h4 style="margin-bottom: 1rem; color: #1a472a;">Items:</h4>
+                        ${itemsRows}
+                        
+                        <div class="receipt-row" style="margin-top: 1rem;">
+                            <span><strong>Clearance Fee</strong></span>
+                            <span>₱${client.clearanceFee.toFixed(2)}</span>
+                        </div>
+                        
+                        <div class="receipt-row">
+                            <span><strong>Processing Fee</strong></span>
+                            <span>₱${client.processingFee.toFixed(2)}</span>
+                        </div>
+
+                        <div class="receipt-total receipt-row">
+                            <span>TOTAL AMOUNT PAID</span>
+                            <span>₱${client.totalAmount.toFixed(2)}</span>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 2rem; padding-top: 1rem; border-top: 2px solid #333; text-align: center;">
+                        <p><strong>Payment Method:</strong> GCash</p>
+                        <p style="margin-top: 1rem; font-size: 0.9rem;">This is an official receipt issued by the Philippine Port Authority Clearance Department</p>
+                        <p style="margin-top: 0.5rem; font-size: 0.85rem; color: #666;">For inquiries, contact: clearance@portauthority.gov.ph | +63 917-123-4567</p>
+                    </div>
+
+                    <div style="margin-top: 2rem; text-align: center;">
+                        <div style="display: inline-block; border-top: 2px solid #333; padding-top: 0.5rem; min-width: 250px;">
+                            <strong>Authorized Signature</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="margin-top: 2rem; text-align: center;">
+                    <button class="btn-print" onclick="printReceipt()">🖨️ Print Receipt</button>
+                    <button class="btn btn-secondary" onclick="closeViewClientModal()" style="margin-left: 1rem;">Close</button>
+                </div>
+            `;
+
+            client.receiptGenerated = true;
+            client.receiptNumber = receiptNumber;
+        }
+
+        // Print receipt
+        function printReceipt() {
+            const receiptContent = document.getElementById('receiptToPrint').innerHTML;
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(`
+                <html>
+                <head>
+                    <title>Receipt</title>
+                    <style>
+                        body { font-family: Arial, sans-serif; padding: 2rem; }
+                        .receipt-header { text-align: center; margin-bottom: 2rem; padding-bottom: 1rem; border-bottom: 2px solid #333; }
+                        .receipt-row { display: flex; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px dashed #ddd; }
+                        .receipt-total { margin-top: 1rem; padding-top: 1rem; border-top: 2px solid #333; font-size: 1.2rem; font-weight: bold; }
+                    </style>
+                </head>
+                <body>
+                    ${receiptContent}
+                </body>
+                </html>
+            `);
+            printWindow.document.close();
+            printWindow.print();
+        }
+
+        // Simulate client uploading payment proof (for demo)
+        function simulateClientPayment(clientId) {
+            const client = clients.find(c => c.id === clientId);
+            // In real app, this would come from client portal
+            client.paymentProof = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+            client.messages.push({
+                sender: 'client',
+                text: '💳 Payment proof submitted',
+                time: new Date().toLocaleTimeString(),
+                image: client.paymentProof
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PhilShip Tracker - Real-Time Shipment Tracking Philippines</title>
+    <meta name="description" content="Track your shipment in real-time across the Philippines with live GPS tracking">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.6; color: #333; background: #f5f7fa; }
+        header { background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%); color: white; padding: 1rem 0; box-shadow: 0 2px 10px rgba(0,0,0,0.1); position: sticky; top: 0; z-index: 1000; }
+        nav { max-width: 1400px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; padding: 0 2rem; }
+        .logo { font-size: 1.5rem; font-weight: bold; display: flex; align-items: center; gap: 0.5rem; }
+        .nav-links { display: flex; gap: 2rem; list-style: none; align-items: center; }
+        .nav-links a { color: white; text-decoration: none; transition: color 0.3s; padding: 0.5rem 1rem; border-radius: 5px; }
+        .nav-links a:hover { background: rgba(255,255,255,0.1); }
+        .admin-link { background: #ff6b35; padding: 0.6rem 1.5rem !important; border-radius: 25px; font-weight: bold; }
+        .admin-link:hover { background: #ff8555 !important; }
+        .container { max-width: 1400px; margin: 2rem auto; padding: 0 2rem; }
+        .hero { background: white; padding: 2rem; border-radius: 15px; box-shadow: 0 5px 20px rgba(0,0,0,0.1); margin-bottom: 2rem; text-align: center; }
+        .hero h1 { color: #2c5364; margin-bottom: 0.5rem; }
+        .tracking-section { background: white; padding: 2rem; border-radius: 15px; box-shadow: 0 5px 20px rgba(0,0,0,0.1); margin-bottom: 2rem; }
+        .tracking-input-group { display: flex; gap: 1rem; max-width: 600px; margin: 2rem auto; }
+        .tracking-input-group input { flex: 1; padding: 1rem; border: 2px solid #ddd; border-radius: 10px; font-size: 1rem; }
+        .tracking-input-group input:focus { outline: none; border-color: #2c5364; }
+        .btn { padding: 1rem 2rem; border: none; border-radius: 10px; font-size: 1rem; font-weight: bold; cursor: pointer; transition: all 0.3s; }
+        .btn-primary { background: linear-gradient(135deg, #0f2027 0%, #2c5364 100%); color: white; }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(44, 83, 100, 0.3); }
+        #trackingResult { display: none; margin-top: 2rem; }
+        .shipment-card { background: #f8f9fa; padding: 2rem; border-radius: 15px; border-left: 5px solid #2c5364; }
+        .shipment-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem; }
+        .tracking-number { font-size: 1.5rem; font-weight: bold; color: #2c5364; }
+        .status-badge { padding: 0.5rem 1.5rem; border-radius: 25px; font-weight: bold; font-size: 0.9rem; }
+        .status-received { background: #d4edda; color: #155724; }
+        .status-transit { background: #cce5ff; color: #004085; }
+        .status-hold { background: #fff3cd; color: #856404; }
+        .status-delivered { background: #d1ecf1; color: #0c5460; }
+        .shipment-details { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; margin-bottom: 2rem; }
+        .detail-item { display: flex; flex-direction: column; }
+        .detail-label { font-size: 0.85rem; color: #666; margin-bottom: 0.3rem; }
+        .detail-value { font-weight: 600; color: #333; }
+        #map { height: 400px; border-radius: 10px; margin: 2rem 0; border: 2px solid #ddd; }
+        .timeline { margin-top: 2rem; }
+        .timeline-item { display: flex; gap: 1rem; margin-bottom: 1.5rem; position: relative; }
+        .timeline-item:not(:last-child)::after { content: ''; position: absolute; left: 11px; top: 40px; width: 2px; height: calc(100% + 10px); background: #ddd; }
+        .timeline-dot { width: 24px; height: 24px; border-radius: 50%; background: #2c5364; flex-shrink: 0; margin-top: 3px; }
+        .timeline-dot.active { background: #ff6b35; box-shadow: 0 0 0 4px rgba(255, 107, 53, 0.2); }
+        .timeline-content { flex: 1; }
+        .timeline-time { font-size: 0.85rem; color: #666; }
+        .customs-alert { background: linear-gradient(135deg, #fff3cd 0%, #ffe69c 100%); border: 2px solid #ffc107; padding: 1.5rem; border-radius: 10px; margin-top: 2rem; }
+        .customs-alert h3 { color: #856404; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem; }
+        .clearance-btn { background: #28a745; color: white; padding: 1rem 2rem; border: none; border-radius: 10px; font-weight: bold; cursor: pointer; margin-top: 1rem; text-decoration: none; display: inline-block; transition: all 0.3s; }
+        .clearance-btn:hover { background: #218838; transform: translateY(-2px); box-shadow: 0 5px 15px rgba(40, 167, 69, 0.3); }
+        footer { background: #0f2027; color: white; text-align: center; padding: 2rem; margin-top: 4rem; }
+        @media (max-width: 768px) { .nav-links { display: none; } .shipment-header { flex-direction: column; align-items: flex-start; } .tracking-input-group { flex-direction: column; } }
+    </style>
+</head>
+<body>
+    <header>
+        <nav>
+            <div class="logo">📦 PhilShip Tracker</div>
+            <ul class="nav-links">
+                <li><a href="index.html">Track Shipment</a></li>
+                <li><a href="admin.html" class="admin-link">Admin Login</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <div class="container">
+        <div class="hero">
+            <h1>Real-Time Shipment Tracking</h1>
+            <p>Track your shipment with live GPS location updates across the Philippines</p>
+        </div>
+
+        <div class="tracking-section">
+            <h2 style="text-align: center; color: #2c5364; margin-bottom: 1rem;">Enter Tracking Number</h2>
+            <div class="tracking-input-group">
+                <input type="text" id="trackingInput" placeholder="e.g., PH-2025-001234">
+                <button class="btn btn-primary" onclick="trackShipment()">Track Package</button>
+            </div>
+
+            <div id="trackingResult">
+                <div class="shipment-card">
+                    <div class="shipment-header">
+                        <div class="tracking-number" id="displayTrackingNumber"></div>
+                        <div class="status-badge" id="displayStatus"></div>
+                    </div>
+
+                    <div class="shipment-details">
+                        <div class="detail-item"><span class="detail-label">Origin</span><span class="detail-value" id="displayOrigin"></span></div>
+                        <div class="detail-item"><span class="detail-label">Destination</span><span class="detail-value" id="displayDestination"></span></div>
+                        <div class="detail-item"><span class="detail-label">Estimated Delivery</span><span class="detail-value" id="displayETA"></span></div>
+                        <div class="detail-item"><span class="detail-label">Last Updated</span><span class="detail-value" id="displayLastUpdate"></span></div>
+                    </div>
+
+                    <h3 style="color: #2c5364; margin-bottom: 1rem;">📍 Live GPS Location</h3>
+                    <div id="map"></div>
+
+                    <div id="customsAlert" style="display: none;" class="customs-alert">
+                        <h3>⚠️ Philippine Customs Clearance Required</h3>
+                        <p>Your shipment is currently on hold by the Philippine Customs Bureau. Clearance must be completed through the Philippine Port Authority Clearance Department to continue delivery.</p>
+                        <p style="margin-top: 0.5rem; font-weight: 600;">Required: Port Authority Clearance Certificate</p>
+                        <a href="port-authority.html" class="clearance-btn">Proceed to Philippine Port Authority Clearance Department</a>
+                    </div>
+
+                    <div class="timeline">
+                        <h3 style="color: #2c5364; margin-bottom: 1rem;">📋 Shipment Timeline</h3>
+                        <div id="timelineContainer"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2025 PhilShip Tracker. All rights reserved.</p>
+        <p>Real-time shipment tracking across the Philippines</p>
+    </footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+    <script>
+        let shipments = [
+            { trackingNumber: 'PH-2025-001234', origin: 'Manila Port', destination: 'Cebu City', status: 'In Transit', eta: '2025-10-06', lastUpdate: '2025-10-03 14:30', currentLocation: { lat: 13.9094, lng: 123.0854 }, timeline: [{ time: '2025-10-01 09:00', event: 'Order Received', location: 'Manila Port', active: false }, { time: '2025-10-02 14:00', event: 'Package Picked Up', location: 'Manila Warehouse', active: false }, { time: '2025-10-03 14:30', event: 'In Transit', location: 'En route to Cebu', active: true }, { time: 'Pending', event: 'Out for Delivery', location: 'Cebu City', active: false }] },
+            { trackingNumber: 'PH-2025-001235', origin: 'Davao Port', destination: 'Manila', status: 'On Hold by Customs', eta: '2025-10-08', lastUpdate: '2025-10-03 10:15', currentLocation: { lat: 14.5995, lng: 120.9842 }, timeline: [{ time: '2025-09-30 08:00', event: 'Order Received', location: 'Davao Port', active: false }, { time: '2025-10-01 11:00', event: 'In Transit', location: 'Shipping to Manila', active: false }, { time: '2025-10-03 10:15', event: 'On Hold by Customs', location: 'Manila Port', active: true }, { time: 'Pending', event: 'Customs Clearance', location: 'Manila Port Authority', active: false }] }
+        ];
+
+        let map = null, marker = null;
+
+        function trackShipment() {
+            const trackingNumber = document.getElementById('trackingInput').value.trim().toUpperCase();
+            const shipment = shipments.find(s => s.trackingNumber === trackingNumber);
+            if (shipment) {
+                displayShipmentInfo(shipment);
+                document.getElementById('trackingResult').style.display = 'block';
+            } else {
+                alert('Tracking number not found. Please check and try again.');
+            }
+        }
+
+        function displayShipmentInfo(shipment) {
+            document.getElementById('displayTrackingNumber').textContent = shipment.trackingNumber;
+            document.getElementById('displayOrigin').textContent = shipment.origin;
+            document.getElementById('displayDestination').textContent = shipment.destination;
+            document.getElementById('displayETA').textContent = shipment.eta;
+            document.getElementById('displayLastUpdate').textContent = shipment.lastUpdate;
+            const statusBadge = document.getElementById('displayStatus');
+            statusBadge.textContent = shipment.status;
+            statusBadge.className = 'status-badge ' + (shipment.status === 'Order Received' ? 'status-received' : shipment.status === 'In Transit' ? 'status-transit' : shipment.status === 'On Hold by Customs' ? 'status-hold' : 'status-delivered');
+            document.getElementById('customsAlert').style.display = shipment.status === 'On Hold by Customs' ? 'block' : 'none';
+            initMap(shipment.currentLocation);
+            displayTimeline(shipment.timeline);
+        }
+
+        function initMap(location) {
+            if (map) map.remove();
+            map = L.map('map').setView([location.lat, location.lng], 10);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap contributors' }).addTo(map);
+            marker = L.marker([location.lat, location.lng]).addTo(map).bindPopup('Current Location').openPopup();
+            setInterval(() => {
+                const newLat = location.lat + (Math.random() - 0.5) * 0.01;
+                const newLng = location.lng + (Math.random() - 0.5) * 0.01;
+                marker.setLatLng([newLat, newLng]);
+                map.panTo([newLat, newLng]);
+            }, 5000);
+        }
+
+        function displayTimeline(timeline) {
+            const container = document.getElementById('timelineContainer');
+            container.innerHTML = '';
+            timeline.forEach(item => {
+                const timelineItem = document.createElement('div');
+                timelineItem.className = 'timeline-item';
+                timelineItem.innerHTML = `<div class="timeline-dot ${item.active ? 'active' : ''}"></div><div class="timeline-content"><strong>${item.event}</strong><div class="timeline-time">${item.time} - ${item.location}</div></div>`;
+                container.appendChild(timelineItem);
+            });
+        }
+
+        document.getElementById('trackingInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') trackShipment();
+        });
+    </script>
+</body>
+</html>
